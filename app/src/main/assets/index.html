@@ -1,0 +1,1900 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>TCC Gestiune Sigilii v1.0.0</title>
+<style>
+  :root {
+    --bg: #000000;
+    --surface: #0b1120;
+    --surface-2: #111827;
+    --border: #1e293b;
+    --text: #f8fafc;
+    --muted: #94a3b8;
+    --primary: #2563eb;
+    --primary-soft: rgba(37, 99, 235, 0.16);
+    --green: #16a34a;
+    --green-soft: rgba(22, 163, 74, 0.16);
+    --red: #dc2626;
+    --red-soft: rgba(220, 38, 38, 0.16);
+    --amber: #d97706;
+    --amber-soft: rgba(217, 119, 6, 0.18);
+    --cyan: #0891b2;
+    --input-bg: #020617;
+    --radius: 18px;
+  }
+  body.light {
+    --bg: #f1f5f9;
+    --surface: #ffffff;
+    --surface-2: #f8fafc;
+    --border: #cbd5e1;
+    --text: #0f172a;
+    --muted: #475569;
+    --primary-soft: rgba(37, 99, 235, 0.1);
+    --green-soft: rgba(22, 163, 74, 0.12);
+    --red-soft: rgba(220, 38, 38, 0.12);
+    --amber-soft: rgba(217, 119, 6, 0.14);
+    --input-bg: #f8fafc;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0; padding: 0;
+    background: var(--bg); color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+  .app-shell {
+    max-width: 520px;
+    margin: 0 auto;
+    padding: 12px 14px 32px;
+  }
+  /* Topbar */
+  .topbar {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    padding: 10px 12px;
+    position: sticky;
+    top: 8px;
+    z-index: 30;
+    margin-bottom: 16px;
+  }
+  .icon-btn {
+    width: 42px; height: 42px;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    color: var(--text);
+    display: inline-flex; align-items: center; justify-content: center;
+    font-size: 20px; font-weight: 700;
+    cursor: pointer; flex-shrink: 0;
+  }
+  .brand-mini {
+    width: 38px; height: 38px;
+    border-radius: 11px;
+    background: #020617;
+    border: 1px solid rgba(225, 37, 27, 0.35);
+    display: inline-flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+  }
+  .topbar-title-wrap { min-width: 0; flex: 1; }
+  .topbar-title {
+    font-size: 16px; font-weight: 800; line-height: 1.2;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .topbar-sub {
+    font-size: 11px; color: var(--muted);
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .site-pill {
+    padding: 6px 11px;
+    border-radius: 999px;
+    background: var(--red-soft);
+    border: 1px solid rgba(220, 38, 38, 0.45);
+    color: #fca5a5;
+    font-size: 12px; font-weight: 800;
+    letter-spacing: 0.04em;
+    flex-shrink: 0;
+  }
+  body.light .site-pill { color: #b91c1c; }
+
+  /* Home Cards */
+  .screen { display: none; }
+  .screen.active { display: block; }
+  .home-stack { display: flex; flex-direction: column; gap: 14px; }
+  .home-card {
+    display: flex; align-items: center; gap: 14px;
+    width: 100%; text-align: left;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-left-width: 5px;
+    border-radius: var(--radius);
+    padding: 18px 16px;
+    color: var(--text);
+    cursor: pointer;
+    transition: transform 0.12s ease;
+  }
+  .home-card:active { transform: scale(0.985); }
+  .home-card.accent-blue { border-left-color: var(--primary); }
+  .home-card.accent-green { border-left-color: var(--green); }
+  .home-card.accent-cyan { border-left-color: var(--cyan); }
+  .home-card.accent-amber { border-left-color: var(--amber); }
+  .card-ico {
+    width: 52px; height: 52px;
+    border-radius: 14px;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 24px; flex-shrink: 0;
+  }
+  .card-body { flex: 1; min-width: 0; }
+  .card-title { font-size: 17px; font-weight: 800; margin-bottom: 4px; }
+  .card-desc { font-size: 13px; color: var(--muted); line-height: 1.35; }
+  .pill {
+    display: inline-flex; align-items: center; justify-content: center;
+    padding: 6px 11px; border-radius: 999px;
+    font-size: 11px; font-weight: 800; white-space: nowrap;
+    border: 1px solid var(--border); background: var(--surface-2); color: var(--text);
+  }
+  .pill.blue { background: var(--primary-soft); border-color: rgba(37,99,235,0.4); color: #60a5fa; }
+  .pill.green { background: var(--green-soft); border-color: rgba(22,163,74,0.4); color: #4ade80; }
+  .pill.red { background: var(--red-soft); border-color: rgba(220,38,38,0.45); color: #f87171; }
+  .pill.amber { background: var(--amber-soft); border-color: rgba(217,119,6,0.45); color: #fbbf24; }
+  body.light .pill.blue { color: #1d4ed8; }
+  body.light .pill.green { color: #15803d; }
+  body.light .pill.red { color: #b91c1c; }
+  body.light .pill.amber { color: #b45309; }
+
+  /* Panels & Forms */
+  .panel {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px;
+    margin-bottom: 14px;
+  }
+  .panel-title {
+    font-size: 16px; font-weight: 800; margin: 0 0 12px 0;
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  }
+  .step-panel { transition: opacity 0.2s; }
+  .step-panel.locked { opacity: 0.45; pointer-events: none; }
+  .field { margin-bottom: 12px; }
+  .field label {
+    display: block; font-size: 12px; font-weight: 700;
+    color: var(--muted); margin-bottom: 6px;
+  }
+  input[type="text"], input[type="number"], select, textarea {
+    width: 100%; padding: 12px 13px;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    background: var(--input-bg);
+    color: var(--text);
+    font-size: 15px; font-weight: 600;
+    outline: none;
+  }
+  input:focus, select:focus { border-color: var(--primary); }
+
+  /* Buttons */
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    padding: 12px 15px; border-radius: 13px;
+    border: 1px solid var(--border);
+    background: var(--surface-2); color: var(--text);
+    font-size: 14px; font-weight: 800;
+    cursor: pointer; width: 100%;
+  }
+  .btn:active { transform: scale(0.985); }
+  .btn.primary { background: var(--primary); border-color: var(--primary); color: #ffffff; }
+  .btn.green { background: var(--green); border-color: var(--green); color: #ffffff; }
+  .btn.red { background: var(--red); border-color: var(--red); color: #ffffff; }
+  .btn.amber { background: var(--amber); border-color: var(--amber); color: #ffffff; }
+  .btn.ghost-red { background: var(--red-soft); border-color: rgba(220,38,38,0.45); color: #f87171; }
+  body.light .btn.ghost-red { color: #b91c1c; }
+  .btn.sm { padding: 8px 11px; font-size: 12px; width: auto; border-radius: 10px; }
+  .btn-row { display: flex; gap: 8px; flex-wrap: wrap; }
+  .btn-row > .btn { flex: 1; min-width: 110px; }
+
+  /* Zone selector */
+  .zone-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .zone-btn {
+    padding: 14px 10px; border-radius: 14px;
+    border: 2px solid var(--border);
+    background: var(--surface-2); color: var(--text);
+    font-weight: 800; font-size: 14px; text-align: center;
+    cursor: pointer;
+  }
+  .zone-btn.active-capota { border-color: var(--green); background: var(--green-soft); color: #4ade80; }
+  .zone-btn.active-rezervor { border-color: var(--red); background: var(--red-soft); color: #f87171; }
+  body.light .zone-btn.active-capota { color: #15803d; }
+  body.light .zone-btn.active-rezervor { color: #b91c1c; }
+
+  /* Status boxes */
+  .status-box {
+    border-radius: 13px; padding: 12px; font-size: 13px; line-height: 1.45;
+    border: 1px solid var(--border); background: var(--surface-2); margin-top: 10px;
+  }
+  .status-box.ok { background: var(--green-soft); border-color: rgba(22,163,74,0.45); }
+  .status-box.alert { background: var(--red-soft); border-color: rgba(220,38,38,0.5); }
+  .status-box.info { background: var(--primary-soft); border-color: rgba(37,99,235,0.4); }
+
+  /* List items */
+  .item-card {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 13px;
+    margin-bottom: 10px;
+  }
+  .item-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 6px; }
+  .item-title { font-size: 15px; font-weight: 800; }
+  .item-meta { font-size: 12px; color: var(--muted); line-height: 1.45; }
+  .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-weight: 700; }
+
+  /* Toggle row */
+  .toggle-row {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    padding: 11px 0; border-bottom: 1px solid var(--border);
+  }
+  .toggle-row:last-child { border-bottom: none; }
+  .toggle-info { flex: 1; min-width: 0; }
+  .toggle-title { font-size: 14px; font-weight: 700; }
+  .toggle-sub { font-size: 12px; color: var(--muted); }
+  .switch {
+    position: relative; width: 48px; height: 28px; flex-shrink: 0;
+  }
+  .switch input { opacity: 0; width: 0; height: 0; }
+  .slider {
+    position: absolute; inset: 0; background: #334155;
+    border-radius: 999px; transition: 0.2s; cursor: pointer;
+  }
+  .slider:before {
+    content: ""; position: absolute; width: 22px; height: 22px;
+    left: 3px; top: 3px; background: #fff; border-radius: 50%; transition: 0.2s;
+  }
+  .switch input:checked + .slider { background: var(--primary); }
+  .switch input:checked + .slider:before { transform: translateX(20px); }
+
+  /* Drawer */
+  .drawer-backdrop {
+    position: fixed; inset: 0; background: rgba(0,0,0,0.65);
+    z-index: 50; display: none;
+  }
+  .drawer-backdrop.open { display: block; }
+  .drawer {
+    position: fixed; top: 0; left: 0; bottom: 0; width: 292px; max-width: 86vw;
+    background: var(--surface); border-right: 1px solid var(--border);
+    z-index: 60; transform: translateX(-100%); transition: transform 0.22s ease;
+    display: flex; flex-direction: column; padding: 18px 14px;
+    overflow-y: auto;
+  }
+  .drawer.open { transform: translateX(0); }
+  .drawer-brand {
+    background: #020617; border: 1px solid var(--border);
+    border-radius: 16px; padding: 14px; text-align: center; margin-bottom: 14px;
+  }
+  .drawer-dev { font-size: 12px; color: #94a3b8; margin-top: 8px; }
+  .drawer-dev strong { color: #f8fafc; }
+  .drawer-nav { display: flex; flex-direction: column; gap: 6px; }
+  .drawer-item {
+    display: flex; align-items: center; gap: 12px;
+    padding: 12px; border-radius: 12px;
+    border: 1px solid transparent; background: transparent;
+    color: var(--text); font-size: 14px; font-weight: 700;
+    cursor: pointer; text-align: left; width: 100%;
+  }
+  .drawer-item.active { background: var(--primary-soft); border-color: rgba(37,99,235,0.4); }
+
+  /* Modal */
+  .modal-backdrop {
+    position: fixed; inset: 0; background: rgba(0,0,0,0.72);
+    z-index: 80; display: none; align-items: center; justify-content: center; padding: 16px;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal-box {
+    width: 100%; max-width: 420px;
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 18px; padding: 18px;
+  }
+  .modal-title { font-size: 17px; font-weight: 800; margin: 0 0 8px 0; }
+  .modal-text { font-size: 13px; color: var(--muted); line-height: 1.45; margin: 0 0 14px 0; }
+
+  /* Memory bar */
+  .mem-bar { height: 10px; border-radius: 999px; background: var(--surface-2); border: 1px solid var(--border); overflow: hidden; margin: 8px 0; }
+  .mem-fill { height: 100%; background: var(--primary); width: 5%; transition: width 0.3s; }
+
+  /* Toast */
+  .toast {
+    position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
+    background: #0f172a; color: #f8fafc; border: 1px solid #334155;
+    padding: 10px 16px; border-radius: 999px; font-size: 13px; font-weight: 700;
+    z-index: 100; display: none; max-width: 90vw; text-align: center;
+  }
+  .toast.show { display: block; }
+
+  /* KPI Grid */
+  .kpi-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
+  .kpi {
+    background: var(--surface-2); border: 1px solid var(--border);
+    border-radius: 13px; padding: 10px 8px; text-align: center;
+  }
+  .kpi-val { font-size: 18px; font-weight: 900; }
+  .kpi-lbl { font-size: 11px; color: var(--muted); margin-top: 2px; }
+
+  /* Chips */
+  .chips { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 12px; }
+  .chip {
+    padding: 7px 12px; border-radius: 999px;
+    border: 1px solid var(--border); background: var(--surface-2);
+    color: var(--muted); font-size: 12px; font-weight: 700; cursor: pointer;
+  }
+  .chip.active { background: var(--primary); border-color: var(--primary); color: #fff; }
+</style>
+</head>
+<body>
+<div class="app-shell">
+  <!-- TOPBAR -->
+  <header class="topbar">
+    <button class="icon-btn" id="btnTopLeft" aria-label="Meniu">☰</button>
+    <div class="brand-mini" aria-hidden="true">
+      <svg width="24" height="24" viewBox="0 0 100 100">
+        <polygon points="50,10 58,18 50,26 42,18" fill="#E1251B"/>
+        <path d="M22,74 C38,67 62,67 78,74 L74,84 C59,78 41,78 26,84 Z" fill="#E1251B"/>
+        <path d="M22,68 L13,44 L29,32 L34,39 L24,47 L31,64 Z" fill="#E1251B"/>
+        <path d="M78,68 L87,44 L71,32 L66,39 L76,47 L69,64 Z" fill="#E1251B"/>
+        <path d="M35,34 L65,34 L65,44 L55,44 L55,64 L45,64 L45,44 L35,44 Z" fill="#E1251B"/>
+      </svg>
+    </div>
+    <div class="topbar-title-wrap">
+      <div class="topbar-title" id="topTitle">TCC Gestiune Sigilii</div>
+      <div class="topbar-sub" id="topSub">Punct de lucru Sibiu · Mihai Pădureț</div>
+    </div>
+    <div class="site-pill" id="topSitePill">SB</div>
+  </header>
+
+  <!-- SCREEN: HOME -->
+  <section id="screen-home" class="screen active">
+    <div class="home-stack">
+      <button class="home-card accent-blue" data-nav="scan">
+        <div class="card-ico">📷</div>
+        <div class="card-body">
+          <div class="card-title">Scanează Sigiliu</div>
+          <div class="card-desc">Flux în cascadă: verificare sigiliu vechi + aplicare sigiliu nou & consum L/h</div>
+        </div>
+        <span class="pill blue">2 PAȘI</span>
+      </button>
+
+      <button class="home-card accent-green" data-nav="active">
+        <div class="card-ico">🛡️</div>
+        <div class="card-body">
+          <div class="card-title">Sigilii Active</div>
+          <div class="card-desc">Status capote (verde) și rezervoare (roșu) pe fiecare utilaj</div>
+        </div>
+        <span class="pill green" id="homeActiveCount">0 active</span>
+      </button>
+
+      <button class="home-card accent-cyan" data-nav="fleet">
+        <div class="card-ico">
+          <svg width="32" height="32" viewBox="0 0 64 64" fill="none">
+            <rect x="8" y="45" width="32" height="10" rx="5" fill="#475569" stroke="#94A3B8" stroke-width="2"/>
+            <circle cx="14" cy="50" r="2.5" fill="#E2E8F0"/>
+            <circle cx="24" cy="50" r="2.5" fill="#E2E8F0"/>
+            <circle cx="34" cy="50" r="2.5" fill="#E2E8F0"/>
+            <path d="M12 43V30C12 27.8 13.8 26 16 26H31L36 33V43H12Z" fill="#F59E0B" stroke="#FCD34D" stroke-width="2"/>
+            <path d="M21 29H29.5L33 34H21V29Z" fill="#38BDF8"/>
+            <path d="M35 35L47 16L55 28" stroke="#F59E0B" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M40 28L46 21" stroke="#CBD5E1" stroke-width="2.5" stroke-linecap="round"/>
+            <path d="M53 28L60 32L56 39L50 36L53 28Z" fill="#94A3B8" stroke="#E2E8F0" stroke-width="1.5"/>
+          </svg>
+        </div>
+        <div class="card-body">
+          <div class="card-title">Flotă (Auto & Utilaje)</div>
+          <div class="card-desc">Adaugă utilaje/auto, praguri L/h & etichete cod QR</div>
+        </div>
+        <span class="pill blue" id="homeFleetCount">4 vehicule</span>
+      </button>
+
+      <button class="home-card accent-amber" data-nav="reports">
+        <div class="card-ico">📊</div>
+        <div class="card-body">
+          <div class="card-title">Rapoarte</div>
+          <div class="card-desc">Istoric sigilări, alerte, consum orar (L/h), export CSV & PDF A4</div>
+        </div>
+        <span class="pill amber" id="homeReportsCount">0 înreg.</span>
+      </button>
+    </div>
+  </section>
+
+  <!-- SCREEN: SCAN (CASCADE) -->
+  <section id="screen-scan" class="screen">
+    <!-- Optional Step 0: Vehicle QR -->
+    <div class="panel" id="stepVehicleQr" style="display:none;">
+      <div class="panel-title">
+        <span>Pas 0 · Identificare QR Utilaj</span>
+        <span class="pill blue">QR AUTO</span>
+      </div>
+      <button class="btn primary" id="btnScanVehicleQr">📷 Scanează QR de pe utilaj / auto</button>
+      <div id="vehicleQrStatus" class="status-box info" style="display:none;"></div>
+    </div>
+
+    <!-- Step 1: Context -->
+    <div class="panel step-panel" id="step1Panel">
+      <div class="panel-title">
+        <span>Pas 1 · Utilaj & Zonă</span>
+        <span class="pill" id="step1Badge">Selectează</span>
+      </div>
+      <div class="field">
+        <label for="scanVehicleSelect">Utilaj / Auto activ</label>
+        <select id="scanVehicleSelect"></select>
+      </div>
+      <div class="field">
+        <label>Zonă sigilată</label>
+        <div class="zone-grid">
+          <button type="button" class="zone-btn" id="btnZoneCapota">🟢 Capotă (Verde)</button>
+          <button type="button" class="zone-btn" id="btnZoneRezervor">🔴 Rezervor (Roșu)</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Step 2: Old Seal Verification -->
+    <div class="panel step-panel locked" id="step2Panel">
+      <div class="panel-title">
+        <span>Pas 2 · Scanare 1 (Sigiliu Vechi)</span>
+        <span class="pill" id="step2Badge">Așteaptă</span>
+      </div>
+      <div id="expectedOldBox" class="status-box info" style="margin-top:0; margin-bottom:10px;"></div>
+      <div class="btn-row" style="margin-bottom:10px;">
+        <button class="btn primary" id="btnScanOld">📷 Scanează Sigiliu Vechi</button>
+      </div>
+      <div class="field">
+        <label for="inputOldSeal">Sau introdu manual codul vechi</label>
+        <div class="btn-row">
+          <input type="text" id="inputOldSeal" placeholder="ex. TCC-SB-R104210 sau cod bare" style="flex:2;" />
+          <button class="btn sm" id="btnVerifyOldManual">Verifică</button>
+        </div>
+      </div>
+      <div class="btn-row">
+        <button class="btn ghost-red sm" id="btnMarkBroken">⚠️ Sigiliu RUPT / LIPSĂ</button>
+        <button class="btn sm" id="btnFirstSeal" style="display:none;">➕ Prima sigilare</button>
+      </div>
+      <div id="oldSealFeedback" class="status-box" style="display:none;"></div>
+    </div>
+
+    <!-- Step 3: New Seal + Fuel -->
+    <div class="panel step-panel locked" id="step3Panel">
+      <div class="panel-title">
+        <span>Pas 3 · Scanare 2 (Sigiliu Nou)</span>
+        <span class="pill" id="step3Badge">Așteaptă</span>
+      </div>
+
+      <div id="fuelBlock" style="display:none; margin-bottom:12px;">
+        <div class="field">
+          <label for="inputHours">Ore funcționare contor (h)</label>
+          <input type="number" step="0.1" id="inputHours" placeholder="ex. 1245.5" />
+        </div>
+        <div class="field">
+          <label for="inputLiters">Litri alimentați (L)</label>
+          <input type="number" step="0.1" id="inputLiters" placeholder="ex. 180" />
+        </div>
+        <div id="consumptionPreview" class="status-box info" style="margin-top:0;">
+          Consum orar (L/h): —
+        </div>
+      </div>
+
+      <div class="btn-row" style="margin-bottom:10px;">
+        <button class="btn green" id="btnScanNew">📷 Scanează Sigiliu Nou</button>
+      </div>
+      <div class="field">
+        <label for="inputNewSeal">Cod sigiliu nou</label>
+        <input type="text" id="inputNewSeal" placeholder="Scanează sau tastează codul nou" />
+      </div>
+      <div class="field">
+        <label for="inputNotes">Observații (opțional)</label>
+        <input type="text" id="inputNotes" placeholder="ex. Alimentare șantier / Revizie" />
+      </div>
+
+      <div class="btn-row" style="margin-top:12px;">
+        <button class="btn primary" id="btnSaveSealFlow">✓ Confirmă & Salvează</button>
+      </div>
+      <div style="margin-top:8px;">
+        <button class="btn" id="btnVerifyOnlySave" style="display:none;">🛡️ Salvează doar verificare (fără înlocuire)</button>
+      </div>
+    </div>
+
+    <button class="btn" id="btnResetCascade">↺ Resetează formularul</button>
+  </section>
+
+  <!-- SCREEN: ACTIVE SEALS -->
+  <section id="screen-active" class="screen">
+    <div class="panel">
+      <div class="panel-title">
+        <span>Sigilii Active în Teren</span>
+        <button class="btn primary sm" id="btnActiveQrQuick" style="display:none;">📷 QR Utilaj</button>
+      </div>
+      <div class="chips" id="activeFilterChips">
+        <button class="chip active" data-afilter="all">Toate</button>
+        <button class="chip" data-afilter="capota">🟢 Capotă</button>
+        <button class="chip" data-afilter="rezervor">🔴 Rezervor</button>
+      </div>
+      <div id="activeSealsList"></div>
+    </div>
+  </section>
+
+  <!-- SCREEN: FLEET -->
+  <section id="screen-fleet" class="screen">
+    <div class="panel">
+      <div class="panel-title">
+        <span style="display:flex;align-items:center;gap:8px;">
+          <svg width="24" height="24" viewBox="0 0 64 64" fill="none">
+            <rect x="8" y="45" width="32" height="10" rx="5" fill="#475569" stroke="#94A3B8" stroke-width="2"/>
+            <path d="M12 43V30C12 27.8 13.8 26 16 26H31L36 33V43H12Z" fill="#F59E0B" stroke="#FCD34D" stroke-width="2"/>
+            <path d="M21 29H29.5L33 34H21V29Z" fill="#38BDF8"/>
+            <path d="M35 35L47 16L55 28" stroke="#F59E0B" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M53 28L60 32L56 39L50 36L53 28Z" fill="#94A3B8" stroke="#E2E8F0" stroke-width="1.5"/>
+          </svg>
+          Adaugă Auto / Utilaj
+        </span>
+      </div>
+      <div class="field">
+        <label for="fleetName">Cod / Denumire utilaj sau auto</label>
+        <input type="text" id="fleetName" placeholder="ex. D65, PC290, SB-12-TCC" />
+      </div>
+      <div class="field">
+        <label for="fleetType">Categorie</label>
+        <select id="fleetType">
+          <option value="Utilaj">Utilaj greu</option>
+          <option value="Auto">Autovehicul / Camion</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="fleetMaxLh">Prag alertă consum orar (L/h)</label>
+        <input type="number" step="0.5" id="fleetMaxLh" value="25" />
+      </div>
+      <div class="field">
+        <label for="fleetInitHours">Ore funcționare curente (opțional)</label>
+        <input type="number" step="0.1" id="fleetInitHours" placeholder="ex. 1200" />
+      </div>
+      <button class="btn primary" id="btnAddVehicle">➕ Adaugă în Flotă</button>
+    </div>
+
+    <div class="panel">
+      <div class="panel-title"><span>Parcul Auto & Utilaje</span><span class="pill blue" id="fleetListCount">0</span></div>
+      <div id="fleetList"></div>
+    </div>
+  </section>
+
+  <!-- SCREEN: REPORTS -->
+  <section id="screen-reports" class="screen">
+    <div class="panel">
+      <div class="panel-title"><span>Sumar & Export</span></div>
+      <div class="kpi-grid">
+        <div class="kpi"><div class="kpi-val" id="kpiTotal">0</div><div class="kpi-lbl">Operațiuni</div></div>
+        <div class="kpi"><div class="kpi-val" style="color:#f87171;" id="kpiAlerts">0</div><div class="kpi-lbl">Alerte</div></div>
+        <div class="kpi"><div class="kpi-val" style="color:#fbbf24;" id="kpiAvgLh">—</div><div class="kpi-lbl">Medie L/h</div></div>
+      </div>
+      <div class="btn-row" style="margin-bottom:8px;">
+        <button class="btn primary" id="btnExportCsv">📄 Export CSV</button>
+        <button class="btn green" id="btnPrintA4">🖨️ Print / PDF A4</button>
+      </div>
+      <div class="btn-row">
+        <button class="btn" id="btnExportJson">💾 Backup JSON</button>
+        <button class="btn" id="btnImportJsonTrigger">📂 Import JSON</button>
+        <input type="file" id="importJsonInput" accept=".json,application/json" style="display:none;" />
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-title"><span>Registru Operațiuni</span></div>
+      <div class="chips" id="reportFilterChips">
+        <button class="chip active" data-rfilter="all">Toate</button>
+        <button class="chip" data-rfilter="rezervor">🔴 Rezervor</button>
+        <button class="chip" data-rfilter="capota">🟢 Capotă</button>
+        <button class="chip" data-rfilter="alerts">⚠️ Alerte</button>
+      </div>
+      <div id="reportsList"></div>
+    </div>
+  </section>
+
+  <!-- SCREEN: SETTINGS -->
+  <section id="screen-settings" class="screen">
+    <!-- 1. Work sites -->
+    <div class="panel">
+      <div class="panel-title"><span>1. Puncte de lucru & Gestionar</span></div>
+      <div class="field">
+        <label for="siteSelect">Punct de lucru activ</label>
+        <select id="siteSelect"></select>
+      </div>
+      <div class="btn-row" style="margin-bottom:12px;">
+        <button class="btn sm primary" id="btnSiteNew">+ Nou</button>
+        <button class="btn sm" id="btnSiteEdit">✎ Editează</button>
+        <button class="btn sm ghost-red" id="btnSiteDelete">🗑 Șterge</button>
+      </div>
+
+      <div id="siteEditorBox" style="display:none; border-top:1px solid var(--border); padding-top:12px; margin-bottom:12px;">
+        <div class="field">
+          <label for="siteNameInput">Denumire punct de lucru</label>
+          <input type="text" id="siteNameInput" placeholder="ex. Punct de lucru Brașov" />
+        </div>
+        <div class="field">
+          <label for="siteCodeInput">Cod prefix (2-4 litere, ex. SB, BV)</label>
+          <input type="text" id="siteCodeInput" maxlength="4" placeholder="ex. BV" />
+        </div>
+        <div class="btn-row">
+          <button class="btn green" id="btnSaveSite">✓ Salvează punct de lucru</button>
+          <button class="btn" id="btnCancelSite">Anulează</button>
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="managerInput">Gestionar / Responsabil</label>
+        <input type="text" id="managerInput" placeholder="Mihai Pădureț" />
+      </div>
+      <button class="btn primary" id="btnSaveManager">✓ Salvează gestionar</button>
+
+      <div style="margin-top:14px;">
+        <div style="font-size:12px;font-weight:700;color:var(--muted);margin-bottom:8px;">Lista punctelor de lucru</div>
+        <div id="sitesListContainer"></div>
+      </div>
+    </div>
+
+    <!-- 2. Theme & Vehicle QR -->
+    <div class="panel">
+      <div class="panel-title"><span>2. Aspect & Identificare</span></div>
+      <div class="btn-row" style="margin-bottom:12px;">
+        <button class="btn" id="btnThemeBlack">🌑 Black (OLED)</button>
+        <button class="btn" id="btnThemeLight">☀️ Light (Luminos)</button>
+      </div>
+      <div class="toggle-row">
+        <div class="toggle-info">
+          <div class="toggle-title">Scanare QR identificare vehicul / utilaj</div>
+          <div class="toggle-sub">Activează Pasul 0 în scanare pentru selecție rapidă din QR lipit pe utilaj</div>
+        </div>
+        <label class="switch"><input type="checkbox" id="chkVehicleQr"><span class="slider"></span></label>
+      </div>
+    </div>
+
+    <!-- 3. Sounds & Vibration -->
+    <div class="panel">
+      <div class="panel-title"><span>3. Sunete & Vibrație</span></div>
+      <div class="toggle-row">
+        <div class="toggle-info">
+          <div class="toggle-title">Sunet la scanare</div>
+          <div class="toggle-sub">Bip scurt la citirea unui cod de bare / QR</div>
+        </div>
+        <button class="btn sm" data-test-sound="scan">Test</button>
+        <label class="switch"><input type="checkbox" id="chkSoundScan"><span class="slider"></span></label>
+      </div>
+      <div class="toggle-row">
+        <div class="toggle-info">
+          <div class="toggle-title">Sunet sigiliu OK</div>
+          <div class="toggle-sub">Confirmare acustică pentru sigiliu intact / salvat</div>
+        </div>
+        <button class="btn sm" data-test-sound="ok">Test</button>
+        <label class="switch"><input type="checkbox" id="chkSoundOk"><span class="slider"></span></label>
+      </div>
+      <div class="toggle-row">
+        <div class="toggle-info">
+          <div class="toggle-title">Sunet alertă</div>
+          <div class="toggle-sub">Alarmă la neconcordanță, sigiliu rupt sau consum depășit</div>
+        </div>
+        <button class="btn sm" data-test-sound="alert">Test</button>
+        <label class="switch"><input type="checkbox" id="chkSoundAlert"><span class="slider"></span></label>
+      </div>
+      <div class="toggle-row">
+        <div class="toggle-info">
+          <div class="toggle-title">Vibrație haptică</div>
+          <div class="toggle-sub">Confirmare tactilă pe telefon la scanări și alerte</div>
+        </div>
+        <label class="switch"><input type="checkbox" id="chkVibration"><span class="slider"></span></label>
+      </div>
+    </div>
+
+    <!-- 4. Camera Mode & Memory -->
+    <div class="panel">
+      <div class="panel-title"><span>4. Cameră, Simulare & Memorie</span></div>
+      <div class="toggle-row">
+        <div class="toggle-info">
+          <div class="toggle-title">Mod Simulare Cameră (pentru teste)</div>
+          <div class="toggle-sub">Dezactivat = deschide camera reală Android. Activat = generează coduri de test.</div>
+        </div>
+        <label class="switch"><input type="checkbox" id="chkSimMode"><span class="slider"></span></label>
+      </div>
+      <div style="margin-top:12px;">
+        <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--muted);">
+          <span>Memorie locală utilizată</span>
+          <span id="memText">0 KB / 5 MB</span>
+        </div>
+        <div class="mem-bar"><div class="mem-fill" id="memFill"></div></div>
+      </div>
+      <div style="margin-top:12px;">
+        <button class="btn ghost-red" id="btnResetDemo">↺ Resetează datele la valorile inițiale</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- SCREEN: MANUAL -->
+  <section id="screen-manual" class="screen">
+    <div class="panel">
+      <div class="panel-title"><span>Manual de Operare · TCC Gestiune Sigilii</span></div>
+      <div class="item-card">
+        <div class="item-title">1. Culori & Zone</div>
+        <div class="item-meta">
+          🟢 <strong>Sigiliu Verde</strong> — Capotă motor / compartiment tehnic (ex. <span class="mono">TCC-SB-C100001</span> sau codul de bare de pe sigiliu).<br>
+          🔴 <strong>Sigiliu Roșu</strong> — Capac rezervor combustibil (ex. <span class="mono">TCC-SB-R100001</span> sau codul de bare de pe sigiliu).
+        </div>
+      </div>
+      <div class="item-card">
+        <div class="item-title">2. Flux în Cascadă (2 Scanări)</div>
+        <div class="item-meta">
+          <strong>Pas 1:</strong> Alegi utilajul (sau scanezi QR-ul lipit pe utilaj dacă opțiunea este activă în Setări) și zona (Capotă / Rezervor).<br>
+          <strong>Pas 2 (Scanare 1):</strong> Scanezi <strong>sigiliul vechi</strong> înainte de rupere. Aplicația confirmă imediat dacă este intact sau emite alertă de neconcordanță.<br>
+          <strong>Pas 3 (Scanare 2):</strong> Scanezi <strong>sigiliul nou</strong>. La Rezervor introduci orele de funcționare și litrii alimentați pentru calculul instant al consumului orar (<strong>L/h</strong>).
+        </div>
+      </div>
+      <div class="item-card">
+        <div class="item-title">3. Calcul Consum Orar (L/h)</div>
+        <div class="item-meta">
+          Formula utilizată între două sigilări consecutive de rezervor:<br>
+          <span class="mono">Consum (L/h) = Litri alimentați / (Ore curente − Ore anterioare)</span>.<br>
+          Dacă valoarea depășește pragul setat în <strong>Flotă</strong>, aplicația emite alertă vizuală și sonoră.
+        </div>
+      </div>
+      <div class="item-card">
+        <div class="item-title">4. Export & Backup</div>
+        <div class="item-meta">
+          Din <strong>Rapoarte</strong> poți trimite fișierul <strong>CSV</strong> pe WhatsApp / Email, poți genera <strong>PDF A4</strong> direct din Android și poți face <strong>Backup JSON</strong> periodic.
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- DRAWER -->
+<div class="drawer-backdrop" id="drawerBackdrop"></div>
+<aside class="drawer" id="drawer">
+  <div class="drawer-brand">
+    <svg width="160" height="72" viewBox="0 0 220 100" aria-label="TRACON">
+      <polygon points="110,4 117,11 110,18 103,11" fill="#E1251B"/>
+      <path d="M84,54 C99,48 121,48 136,54 L132,62 C119,57 101,57 88,62 Z" fill="#E1251B"/>
+      <path d="M84,49 L76,30 L90,20 L95,26 L86,32 L92,46 Z" fill="#E1251B"/>
+      <path d="M136,49 L144,30 L130,20 L125,26 L134,32 L128,46 Z" fill="#E1251B"/>
+      <path d="M97,22 L123,22 L123,30 L114,30 L114,47 L106,47 L106,30 L97,30 Z" fill="#E1251B"/>
+      <text x="110" y="90" text-anchor="middle" fill="#93D5F6" font-family="Arial Black, Arial, sans-serif" font-size="30" font-weight="900" letter-spacing="3">TRACON</text>
+    </svg>
+    <div class="drawer-dev">
+      <div><strong>TCC Gestiune Sigilii</strong></div>
+      <div>Dezvoltator: <strong>Mihai Pădureț</strong></div>
+      <div>Versiune: <strong>v1.0.0 · Android 10+</strong></div>
+    </div>
+  </div>
+  <nav class="drawer-nav">
+    <button class="drawer-item" data-nav="home">🏠 Acasă</button>
+    <button class="drawer-item" data-nav="scan">📷 Scanează Sigiliu</button>
+    <button class="drawer-item" data-nav="active">🛡️ Sigilii Active</button>
+    <button class="drawer-item" data-nav="fleet">
+      <svg width="18" height="18" viewBox="0 0 64 64" fill="none">
+        <rect x="8" y="45" width="32" height="10" rx="5" fill="#475569"/>
+        <path d="M12 43V30C12 27.8 13.8 26 16 26H31L36 33V43H12Z" fill="#F59E0B"/>
+        <path d="M35 35L47 16L55 28" stroke="#F59E0B" stroke-width="6" stroke-linecap="round"/>
+      </svg>
+      Flotă (Auto & Utilaje)
+    </button>
+    <button class="drawer-item" data-nav="reports">📊 Rapoarte</button>
+    <hr style="border:none;border-top:1px solid var(--border);margin:6px 0;" />
+    <button class="drawer-item" data-nav="settings">⚙️ Setări</button>
+    <button class="drawer-item" data-nav="manual">📘 Manual de Operare</button>
+  </nav>
+</aside>
+
+<!-- MODAL -->
+<div class="modal-backdrop" id="modalBackdrop">
+  <div class="modal-box">
+    <h3 class="modal-title" id="modalTitle">Confirmare</h3>
+    <div class="modal-text" id="modalBody"></div>
+    <div class="btn-row" id="modalActions"></div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<script>
+(function() {
+  const STORAGE_KEY = "tcc_gestiune_sigilii_v1";
+  const isAndroid = !!(window.AndroidBridge && window.AndroidBridge.isAndroidApp && window.AndroidBridge.isAndroidApp());
+
+  function defaultState() {
+    return {
+      settings: {
+        theme: "black",
+        activeSiteId: "site_sb",
+        manager: "Mihai Pădureț",
+        vehicleQrEnabled: false,
+        soundScan: true,
+        soundOk: true,
+        soundAlert: true,
+        vibration: true,
+        simMode: !isAndroid
+      },
+      sites: [
+        { id: "site_sb", name: "Punct de lucru Sibiu", code: "SB" },
+        { id: "site_bv", name: "Punct de lucru Brașov", code: "BV" },
+        { id: "site_cj", name: "Punct de lucru Cluj", code: "CJ" }
+      ],
+      fleet: [
+        { id: "v_d65", name: "D65", type: "Utilaj", maxLh: 28, lastHours: 4120.0 },
+        { id: "v_d61", name: "D61", type: "Utilaj", maxLh: 22, lastHours: 3580.5 },
+        { id: "v_pc290", name: "PC290", type: "Utilaj", maxLh: 26, lastHours: 6410.0 },
+        { id: "v_tana", name: "TANA", type: "Utilaj", maxLh: 42, lastHours: 2890.0 }
+      ],
+      activeSeals: {
+        "v_d65_capota": { code: "TCC-SB-C100421", date: "2026-12-19 08:15", site: "SB" },
+        "v_d65_rezervor": { code: "TCC-SB-R100812", date: "2026-12-20 16:40", site: "SB", hours: 4120.0 },
+        "v_pc290_capota": { code: "TCC-SB-C100519", date: "2026-12-18 09:05", site: "SB" },
+        "v_tana_rezervor": { code: "TCC-SB-R100904", date: "2026-12-20 17:10", site: "SB", hours: 2890.0 }
+      },
+      history: [
+        {
+          id: "h1", date: "2026-12-20 16:40", site: "SB", manager: "Mihai Pădureț",
+          vehicleId: "v_d65", vehicleName: "D65", zone: "rezervor",
+          oldSeal: "TCC-SB-R100790", newSeal: "TCC-SB-R100812",
+          status: "ÎNLOCUIT_INTACT", hoursPrev: 4110.0, hoursCurr: 4120.0,
+          liters: 215, lh: 21.5, alert: false, notes: "Alimentare final schimb"
+        },
+        {
+          id: "h2", date: "2026-12-20 17:10", site: "SB", manager: "Mihai Pădureț",
+          vehicleId: "v_tana", vehicleName: "TANA", zone: "rezervor",
+          oldSeal: "TCC-SB-R100881", newSeal: "TCC-SB-R100904",
+          status: "ÎNLOCUIT_INTACT", hoursPrev: 2882.0, hoursCurr: 2890.0,
+          liters: 304, lh: 38.0, alert: false, notes: "Alimentare rampă"
+        }
+      ]
+    };
+  }
+
+  let state = loadState();
+  let currentScreen = "home";
+  let activeFilter = "all";
+  let reportFilter = "all";
+  let editingSiteId = null;
+
+  // Cascade session
+  let flow = {
+    vehicleId: "",
+    zone: "",
+    oldVerified: false,
+    oldStatus: "", // INTACT | RUPT | PRIMA | MISMATCH_CONFIRMED
+    oldCode: "",
+    newCode: ""
+  };
+
+  function loadState() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed && parsed.settings && Array.isArray(parsed.fleet)) {
+          return parsed;
+        }
+      }
+    } catch (e) {}
+    return defaultState();
+  }
+
+  function saveState() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    } catch (e) {}
+    updateMemoryIndicator();
+  }
+
+  function getActiveSite() {
+    return state.sites.find(s => s.id === state.settings.activeSiteId) || state.sites[0] || { id: "sb", name: "Punct de lucru Sibiu", code: "SB" };
+  }
+
+  function nowStr() {
+    const d = new Date();
+    const p = n => String(n).padStart(2, "0");
+    return `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`;
+  }
+
+  // Audio & Haptics
+  let audioCtx = null;
+  function playTone(type) {
+    if (type === "scan" && !state.settings.soundScan) return;
+    if (type === "ok" && !state.settings.soundOk) return;
+    if (type === "alert" && !state.settings.soundAlert) return;
+    try {
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      if (!Ctx) return;
+      if (!audioCtx) audioCtx = new Ctx();
+      if (audioCtx.state === "suspended") audioCtx.resume();
+      const now = audioCtx.currentTime;
+      if (type === "scan") {
+        beep(audioCtx, 1180, now, 0.08, "sine", 0.25);
+      } else if (type === "ok") {
+        beep(audioCtx, 740, now, 0.09, "sine", 0.25);
+        beep(audioCtx, 1046, now + 0.1, 0.14, "sine", 0.28);
+      } else if (type === "alert") {
+        beep(audioCtx, 420, now, 0.14, "sawtooth", 0.25);
+        beep(audioCtx, 310, now + 0.17, 0.18, "sawtooth", 0.28);
+        beep(audioCtx, 260, now + 0.38, 0.22, "sawtooth", 0.28);
+      }
+    } catch (e) {}
+  }
+
+  function beep(ctx, freq, start, dur, wave, gainVal) {
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = wave;
+    osc.frequency.setValueAtTime(freq, start);
+    gain.gain.setValueAtTime(gainVal, start);
+    gain.gain.exponentialRampToValueAtTime(0.001, start + dur);
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start(start);
+    osc.stop(start + dur);
+  }
+
+  function vibrate(type) {
+    if (!state.settings.vibration) return;
+    if (isAndroid && window.AndroidBridge.vibrate) {
+      window.AndroidBridge.vibrate(type);
+    } else if (navigator.vibrate) {
+      if (type === "alert") navigator.vibrate([120, 70, 140, 70, 160]);
+      else if (type === "ok") navigator.vibrate([45, 50, 75]);
+      else navigator.vibrate(45);
+    }
+  }
+
+  let toastTimer = null;
+  function showToast(msg) {
+    const el = document.getElementById("toast");
+    el.textContent = msg;
+    el.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove("show"), 2600);
+  }
+
+  // Modal helper
+  function openModal(title, htmlBody, buttons) {
+    document.getElementById("modalTitle").textContent = title;
+    document.getElementById("modalBody").innerHTML = htmlBody;
+    const act = document.getElementById("modalActions");
+    act.innerHTML = "";
+    buttons.forEach(b => {
+      const btn = document.createElement("button");
+      btn.className = "btn " + (b.cls || "");
+      btn.textContent = b.label;
+      btn.addEventListener("click", () => {
+        closeModal();
+        if (b.onClick) b.onClick();
+      });
+      act.appendChild(btn);
+    });
+    document.getElementById("modalBackdrop").classList.add("open");
+  }
+  function closeModal() {
+    document.getElementById("modalBackdrop").classList.remove("open");
+  }
+
+  // Theme
+  function applyTheme() {
+    const isLight = state.settings.theme === "light";
+    document.body.classList.toggle("light", isLight);
+    document.getElementById("btnThemeBlack").className = "btn " + (!isLight ? "primary" : "");
+    document.getElementById("btnThemeLight").className = "btn " + (isLight ? "primary" : "");
+    if (isAndroid && window.AndroidBridge.setTheme) {
+      window.AndroidBridge.setTheme(isLight ? "light" : "black");
+    }
+  }
+
+  // Drawer
+  function openDrawer() {
+    document.getElementById("drawer").classList.add("open");
+    document.getElementById("drawerBackdrop").classList.add("open");
+  }
+  function closeDrawer() {
+    document.getElementById("drawer").classList.remove("open");
+    document.getElementById("drawerBackdrop").classList.remove("open");
+  }
+
+  // Navigation
+  const screenTitles = {
+    home: "TCC Gestiune Sigilii",
+    scan: "Scanează Sigiliu",
+    active: "Sigilii Active",
+    fleet: "Flotă (Auto & Utilaje)",
+    reports: "Rapoarte",
+    settings: "Setări",
+    manual: "Manual de Operare"
+  };
+
+  function navigate(scr) {
+    currentScreen = scr;
+    closeDrawer();
+    document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
+    const target = document.getElementById("screen-" + scr);
+    if (target) target.classList.add("active");
+
+    document.getElementById("topTitle").textContent = screenTitles[scr] || "TCC Gestiune Sigilii";
+    document.getElementById("btnTopLeft").textContent = scr === "home" ? "☰" : "←";
+
+    document.querySelectorAll(".drawer-item").forEach(btn => {
+      btn.classList.toggle("active", btn.getAttribute("data-nav") === scr);
+    });
+
+    renderAll();
+    window.scrollTo(0, 0);
+  }
+
+  window.handleAndroidBack = function() {
+    if (document.getElementById("modalBackdrop").classList.contains("open")) {
+      closeModal(); return true;
+    }
+    if (document.getElementById("drawer").classList.contains("open")) {
+      closeDrawer(); return true;
+    }
+    if (currentScreen !== "home") {
+      navigate("home"); return true;
+    }
+    return false;
+  };
+
+  // Native / Simulated Scanner Dispatcher
+  function triggerScan(purpose, promptText) {
+    if (isAndroid && !state.settings.simMode) {
+      window.AndroidBridge.startScan(purpose, promptText);
+      return;
+    }
+    // Simulation picker modal
+    const site = getActiveSite();
+    const activeKey = flow.vehicleId && flow.zone ? `${flow.vehicleId}_${flow.zone}` : "";
+    const expected = activeKey ? state.activeSeals[activeKey] : null;
+    const prefixLetter = flow.zone === "capota" ? "C" : "R";
+    const rnd = String(Math.floor(100000 + Math.random() * 899999));
+
+    if (purpose === "vehicle_qr" || purpose === "active_vehicle_qr") {
+      const sampleVeh = state.fleet[0] ? state.fleet[0].name : "D65";
+      openModal("Simulare Scanare QR Utilaj", `Alege un cod QR de test sau dezactivează <b>Mod Simulare</b> din Setări pentru camera reală.`, [
+        { label: `QR: TCC-VEH-${sampleVeh}`, cls: "primary", onClick: () => window.onNativeScanResult(purpose, `TCC-VEH-${sampleVeh}`) },
+        { label: "Anulează", onClick: () => {} }
+      ]);
+      return;
+    }
+
+    if (purpose === "old_seal") {
+      const btns = [];
+      if (expected) {
+        btns.push({ label: `✓ Intact: ${expected.code}`, cls: "green", onClick: () => window.onNativeScanResult(purpose, expected.code) });
+      }
+      btns.push({ label: `⚠️ Cod greșit: TCC-${site.code}-${prefixLetter}999999`, cls: "ghost-red", onClick: () => window.onNativeScanResult(purpose, `TCC-${site.code}-${prefixLetter}999999`) });
+      btns.push({ label: "Anulează", onClick: () => {} });
+      openModal("Simulare Scanare 1 (Sigiliu Vechi)", "Alege rezultatul simulat al scanării:", btns);
+      return;
+    }
+
+    if (purpose === "new_seal") {
+      const newCode = `TCC-${site.code}-${prefixLetter}${rnd}`;
+      openModal("Simulare Scanare 2 (Sigiliu Nou)", `Cod generat pentru zona selectată:`, [
+        { label: `✓ Scanează ${newCode}`, cls: "green", onClick: () => window.onNativeScanResult(purpose, newCode) },
+        { label: `✓ Cod bare 1D: ${rnd}`, cls: "primary", onClick: () => window.onNativeScanResult(purpose, rnd) },
+        { label: "Anulează", onClick: () => {} }
+      ]);
+    }
+  }
+
+  window.onNativeScanCancel = function(purpose) {
+    showToast("Scanare anulată");
+  };
+
+  window.onNativeScanResult = function(purpose, code) {
+    if (!code) return;
+    playTone("scan");
+    vibrate("scan");
+
+    if (purpose === "vehicle_qr") {
+      handleVehicleQrMatch(code, false);
+    } else if (purpose === "active_vehicle_qr") {
+      handleVehicleQrMatch(code, true);
+    } else if (purpose === "old_seal") {
+      document.getElementById("inputOldSeal").value = code;
+      verifyOldSeal(code);
+    } else if (purpose === "new_seal") {
+      document.getElementById("inputNewSeal").value = code;
+      flow.newCode = code;
+      playTone("ok");
+      vibrate("ok");
+      showToast("Sigiliu nou scanat: " + code);
+    }
+  };
+
+  function handleVehicleQrMatch(rawCode, fromActiveScreen) {
+    const clean = rawCode.replace(/^TCC-VEH-/i, "").trim().toUpperCase();
+    const found = state.fleet.find(v => v.name.toUpperCase() === clean || v.id.toUpperCase() === clean);
+    if (found) {
+      playTone("ok");
+      vibrate("ok");
+      if (fromActiveScreen) {
+        startFlowForVehicle(found.id, "");
+      } else {
+        flow.vehicleId = found.id;
+        document.getElementById("scanVehicleSelect").value = found.id;
+        const box = document.getElementById("vehicleQrStatus");
+        box.style.display = "block";
+        box.className = "status-box ok";
+        box.innerHTML = `✓ Utilaj identificat din QR: <strong>${found.name}</strong> (${found.type})`;
+        updateCascadeUI();
+      }
+    } else {
+      playTone("alert");
+      vibrate("alert");
+      openModal("Utilaj neînregistrat în Flotă", `Codul QR <b>${rawCode}</b> nu există în Flotă. Vrei să adaugi automat <b>${clean}</b>?`, [
+        {
+          label: "Adaugă și selectează", cls: "primary", onClick: () => {
+            const newV = { id: "v_" + Date.now(), name: clean, type: "Utilaj", maxLh: 25, lastHours: 0 };
+            state.fleet.push(newV);
+            saveState();
+            startFlowForVehicle(newV.id, "");
+          }
+        },
+        { label: "Anulează" }
+      ]);
+    }
+  }
+
+  function startFlowForVehicle(vehicleId, zone) {
+    resetCascade();
+    flow.vehicleId = vehicleId;
+    flow.zone = zone || "";
+    navigate("scan");
+    document.getElementById("scanVehicleSelect").value = vehicleId;
+    updateCascadeUI();
+  }
+
+  function resetCascade() {
+    flow = { vehicleId: "", zone: "", oldVerified: false, oldStatus: "", oldCode: "", newCode: "" };
+    document.getElementById("scanVehicleSelect").value = "";
+    document.getElementById("inputOldSeal").value = "";
+    document.getElementById("inputNewSeal").value = "";
+    document.getElementById("inputHours").value = "";
+    document.getElementById("inputLiters").value = "";
+    document.getElementById("inputNotes").value = "";
+    document.getElementById("oldSealFeedback").style.display = "none";
+    document.getElementById("vehicleQrStatus").style.display = "none";
+    updateCascadeUI();
+  }
+
+  function verifyOldSeal(scannedCode) {
+    const code = (scannedCode || "").trim();
+    if (!code) { showToast("Introdu sau scanează codul sigiliului vechi"); return; }
+    const key = `${flow.vehicleId}_${flow.zone}`;
+    const expected = state.activeSeals[key];
+    const fb = document.getElementById("oldSealFeedback");
+    fb.style.display = "block";
+
+    if (!expected) {
+      flow.oldVerified = true;
+      flow.oldStatus = "PRIMA";
+      flow.oldCode = code;
+      fb.className = "status-box info";
+      fb.innerHTML = `ℹ️ Nu exista sigiliu activ înregistrat. Codul <span class="mono">${code}</span> a fost notat ca referință.`;
+      playTone("ok"); vibrate("ok");
+      updateCascadeUI();
+      return;
+    }
+
+    if (expected.code.toUpperCase() === code.toUpperCase()) {
+      flow.oldVerified = true;
+      flow.oldStatus = "INTACT";
+      flow.oldCode = expected.code;
+      fb.className = "status-box ok";
+      fb.innerHTML = `✅ <strong>INTACT — VERIFICAT!</strong> Codul <span class="mono">${expected.code}</span> corespunde exact registrului.`;
+      playTone("ok"); vibrate("ok");
+      updateCascadeUI();
+    } else {
+      flow.oldVerified = false;
+      flow.oldStatus = "MISMATCH";
+      flow.oldCode = code;
+      fb.className = "status-box alert";
+      fb.innerHTML = `🚨 <strong>ALERTĂ NECONCORDANȚĂ!</strong><br>Așteptat: <span class="mono">${expected.code}</span><br>Scanat: <span class="mono">${code}</span>`;
+      playTone("alert"); vibrate("alert");
+      openModal("Alertă Sigiliu Neconcordant",
+        `Sigiliul scanat (<b>${code}</b>) NU corespunde cu cel activ din registru (<b>${expected.code}</b>).<br><br>Confirmi continuarea cu marcaj de alertă?`,
+        [
+          {
+            label: "Confirmă cu ALERTĂ", cls: "red", onClick: () => {
+              flow.oldVerified = true;
+              flow.oldStatus = "NECONCORDANT";
+              updateCascadeUI();
+            }
+          },
+          { label: "Scanează din nou", onClick: () => {} }
+        ]
+      );
+    }
+  }
+
+  function updateConsumptionPreview() {
+    const box = document.getElementById("consumptionPreview");
+    const v = state.fleet.find(x => x.id === flow.vehicleId);
+    const hrs = parseFloat(document.getElementById("inputHours").value);
+    const lit = parseFloat(document.getElementById("inputLiters").value);
+    if (!v || isNaN(hrs) || isNaN(lit) || lit <= 0) {
+      box.className = "status-box info";
+      box.innerHTML = `Ultimele ore înregistrate: <strong>${v && v.lastHours ? v.lastHours + " h" : "—"}</strong> · Consum orar (L/h): <strong>—</strong>`;
+      return { lh: null, deltaH: null, exceeded: false };
+    }
+    const prev = v.lastHours || 0;
+    const deltaH = hrs - prev;
+    if (prev > 0 && deltaH > 0) {
+      const lh = +(lit / deltaH).toFixed(2);
+      const exceeded = v.maxLh && lh > v.maxLh;
+      box.className = "status-box " + (exceeded ? "alert" : "ok");
+      box.innerHTML = `Δ Ore: <strong>${deltaH.toFixed(1)} h</strong> · Consum orar: <strong>${lh} L/h</strong>` +
+        (exceeded ? `<br>🚨 Depășește pragul de <strong>${v.maxLh} L/h</strong>!` : ` (Prag: ${v.maxLh} L/h · OK)`);
+      return { lh, deltaH, exceeded };
+    } else if (prev === 0) {
+      box.className = "status-box info";
+      box.innerHTML = `Prima citire contor: <strong>${hrs} h</strong> (${lit} L). Consumul L/h se calculează automat de la următoarea alimentare.`;
+      return { lh: null, deltaH: null, exceeded: false };
+    } else {
+      box.className = "status-box alert";
+      box.innerHTML = `⚠️ Orele introduse (${hrs} h) sunt mai mici sau egale cu ultima citire (${prev} h).`;
+      return { lh: null, deltaH, exceeded: true };
+    }
+  }
+
+  function updateCascadeUI() {
+    document.getElementById("stepVehicleQr").style.display = state.settings.vehicleQrEnabled ? "block" : "none";
+
+    // Zone buttons
+    document.getElementById("btnZoneCapota").className = "zone-btn" + (flow.zone === "capota" ? " active-capota" : "");
+    document.getElementById("btnZoneRezervor").className = "zone-btn" + (flow.zone === "rezervor" ? " active-rezervor" : "");
+
+    const step1Ready = !!(flow.vehicleId && flow.zone);
+    document.getElementById("step1Badge").textContent = step1Ready ? "OK" : "Selectează";
+    document.getElementById("step1Badge").className = "pill " + (step1Ready ? "green" : "");
+
+    const step2 = document.getElementById("step2Panel");
+    step2.classList.toggle("locked", !step1Ready);
+
+    const expectedBox = document.getElementById("expectedOldBox");
+    const btnFirst = document.getElementById("btnFirstSeal");
+    if (step1Ready) {
+      const key = `${flow.vehicleId}_${flow.zone}`;
+      const exp = state.activeSeals[key];
+      if (exp) {
+        expectedBox.innerHTML = `Sigiliu activ așteptat: <span class="mono">${exp.code}</span><br><span style="font-size:11px;color:var(--muted);">Aplicat: ${exp.date}</span>`;
+        btnFirst.style.display = "none";
+      } else {
+        expectedBox.innerHTML = `Nu există sigiliu activ pe această zonă. Poți apăsa <strong>Prima sigilare</strong>.`;
+        btnFirst.style.display = "inline-flex";
+      }
+    } else {
+      expectedBox.textContent = "Alege utilajul și zona la Pasul 1.";
+      btnFirst.style.display = "none";
+    }
+
+    document.getElementById("step2Badge").textContent = flow.oldVerified ? flow.oldStatus : "Așteaptă";
+    document.getElementById("step2Badge").className = "pill " + (
+      flow.oldStatus === "INTACT" || flow.oldStatus === "PRIMA" ? "green" :
+      (flow.oldStatus === "RUPT" || flow.oldStatus === "NECONCORDANT" ? "red" : "")
+    );
+
+    const step3 = document.getElementById("step3Panel");
+    step3.classList.toggle("locked", !flow.oldVerified);
+    document.getElementById("fuelBlock").style.display = flow.zone === "rezervor" ? "block" : "none";
+    document.getElementById("btnVerifyOnlySave").style.display = (flow.oldVerified && flow.oldStatus === "INTACT") ? "inline-flex" : "none";
+
+    if (flow.zone === "rezervor") updateConsumptionPreview();
+  }
+
+  function saveSealOperation(verifyOnly) {
+    const v = state.fleet.find(x => x.id === flow.vehicleId);
+    if (!v || !flow.zone || !flow.oldVerified) return;
+    const site = getActiveSite();
+    const key = `${flow.vehicleId}_${flow.zone}`;
+    const newCode = document.getElementById("inputNewSeal").value.trim();
+    const notes = document.getElementById("inputNotes").value.trim();
+
+    if (!verifyOnly && !newCode) {
+      showToast("Scanează sau introdu codul sigiliului nou!");
+      playTone("alert"); vibrate("alert");
+      return;
+    }
+
+    let hoursCurr = null, hoursPrev = v.lastHours || null, liters = null, lh = null, alertFlag = false;
+    if (flow.oldStatus === "RUPT" || flow.oldStatus === "NECONCORDANT") alertFlag = true;
+
+    if (flow.zone === "rezervor" && !verifyOnly) {
+      const hVal = parseFloat(document.getElementById("inputHours").value);
+      const lVal = parseFloat(document.getElementById("inputLiters").value);
+      if (!isNaN(hVal)) hoursCurr = hVal;
+      if (!isNaN(lVal)) liters = lVal;
+      const calc = updateConsumptionPreview();
+      if (calc.lh !== null) lh = calc.lh;
+      if (calc.exceeded) alertFlag = true;
+      if (hoursCurr !== null && hoursCurr > (v.lastHours || 0)) {
+        v.lastHours = hoursCurr;
+      }
+    }
+
+    let finalStatus = "VERIFICAT_INTACT";
+    if (!verifyOnly) {
+      if (flow.oldStatus === "INTACT") finalStatus = "ÎNLOCUIT_INTACT";
+      else if (flow.oldStatus === "RUPT") finalStatus = "ÎNLOCUIT_DUPĂ_RUPERE";
+      else if (flow.oldStatus === "NECONCORDANT") finalStatus = "ÎNLOCUIT_NECONCORDANT";
+      else finalStatus = "SIGILARE_INIȚIALĂ";
+
+      state.activeSeals[key] = {
+        code: newCode,
+        date: nowStr(),
+        site: site.code,
+        hours: hoursCurr
+      };
+    }
+
+    state.history.unshift({
+      id: "h_" + Date.now(),
+      date: nowStr(),
+      site: site.code,
+      manager: state.settings.manager,
+      vehicleId: v.id,
+      vehicleName: v.name,
+      zone: flow.zone,
+      oldSeal: flow.oldCode || "—",
+      newSeal: verifyOnly ? (flow.oldCode || "—") : newCode,
+      status: finalStatus,
+      hoursPrev, hoursCurr, liters, lh,
+      alert: alertFlag,
+      notes
+    });
+
+    saveState();
+    if (alertFlag) { playTone("alert"); vibrate("alert"); }
+    else { playTone("ok"); vibrate("ok"); }
+
+    showToast(verifyOnly ? "Verificare intactă salvată!" : "Sigilare salvată cu succes!");
+    resetCascade();
+    navigate("active");
+  }
+
+  // Renderers
+  function renderTopAndHome() {
+    const site = getActiveSite();
+    document.getElementById("topSub").textContent = `${site.name} · ${state.settings.manager}`;
+    document.getElementById("topSitePill").textContent = site.code;
+
+    const activeCount = Object.keys(state.activeSeals).length;
+    document.getElementById("homeActiveCount").textContent = `${activeCount} active`;
+    document.getElementById("homeFleetCount").textContent = `${state.fleet.length} vehicule`;
+    document.getElementById("homeReportsCount").textContent = `${state.history.length} înreg.`;
+  }
+
+  function renderScanVehicleDropdown() {
+    const sel = document.getElementById("scanVehicleSelect");
+    const prev = flow.vehicleId || sel.value;
+    sel.innerHTML = `<option value="">-- Alege utilajul / auto --</option>` +
+      state.fleet.map(v => `<option value="${v.id}">${v.name} (${v.type})</option>`).join("");
+    if (prev && state.fleet.some(v => v.id === prev)) sel.value = prev;
+  }
+
+  function renderActiveSeals() {
+    document.getElementById("btnActiveQrQuick").style.display = state.settings.vehicleQrEnabled ? "inline-flex" : "none";
+    const container = document.getElementById("activeSealsList");
+    const rows = [];
+    state.fleet.forEach(v => {
+      ["capota", "rezervor"].forEach(zone => {
+        if (activeFilter !== "all" && activeFilter !== zone) return;
+        const seal = state.activeSeals[`${v.id}_${zone}`];
+        if (!seal) return;
+        rows.push({ v, zone, seal });
+      });
+    });
+
+    if (!rows.length) {
+      container.innerHTML = `<div class="status-box info">Nu există sigilii active pentru filtrul selectat.</div>`;
+      return;
+    }
+
+    container.innerHTML = rows.map(r => `
+      <div class="item-card">
+        <div class="item-top">
+          <div class="item-title">${r.v.name} · ${r.zone === "capota" ? "🟢 Capotă" : "🔴 Rezervor"}</div>
+          <span class="pill ${r.zone === "capota" ? "green" : "red"}">${r.seal.site}</span>
+        </div>
+        <div class="item-meta">
+          Sigiliu activ: <span class="mono">${r.seal.code}</span><br>
+          Aplicat: ${r.seal.date}${r.seal.hours ? ` · Contor: <strong>${r.seal.hours} h</strong>` : ""}
+        </div>
+        <div style="margin-top:10px;">
+          <button class="btn primary sm" data-quick-scan="${r.v.id}|${r.zone}">📷 Verifică / Înlocuiește</button>
+        </div>
+      </div>
+    `).join("");
+  }
+
+  function renderFleet() {
+    document.getElementById("fleetListCount").textContent = state.fleet.length;
+    const container = document.getElementById("fleetList");
+    if (!state.fleet.length) {
+      container.innerHTML = `<div class="status-box info">Nu există vehicule în flotă.</div>`;
+      return;
+    }
+    container.innerHTML = state.fleet.map(v => `
+      <div class="item-card">
+        <div class="item-top">
+          <div class="item-title">${v.name}</div>
+          <span class="pill blue">${v.type}</span>
+        </div>
+        <div class="item-meta">
+          Prag consum: <strong>${v.maxLh} L/h</strong> · Ultimele ore: <strong>${v.lastHours || 0} h</strong><br>
+          Cod QR: <span class="mono">TCC-VEH-${v.name.toUpperCase()}</span>
+        </div>
+        <div class="btn-row" style="margin-top:10px;">
+          <button class="btn sm" data-veh-qr="${v.id}">🏷️ Etichetă QR</button>
+          <button class="btn ghost-red sm" data-veh-del="${v.id}">🗑 Șterge</button>
+        </div>
+      </div>
+    `).join("");
+  }
+
+  function renderReports() {
+    const total = state.history.length;
+    const alerts = state.history.filter(h => h.alert).length;
+    const lhVals = state.history.map(h => h.lh).filter(x => typeof x === "number" && !isNaN(x));
+    const avg = lhVals.length ? (lhVals.reduce((a,b)=>a+b,0) / lhVals.length).toFixed(1) : "—";
+
+    document.getElementById("kpiTotal").textContent = total;
+    document.getElementById("kpiAlerts").textContent = alerts;
+    document.getElementById("kpiAvgLh").textContent = avg;
+
+    const list = state.history.filter(h => {
+      if (reportFilter === "capota") return h.zone === "capota";
+      if (reportFilter === "rezervor") return h.zone === "rezervor";
+      if (reportFilter === "alerts") return h.alert;
+      return true;
+    });
+
+    const container = document.getElementById("reportsList");
+    if (!list.length) {
+      container.innerHTML = `<div class="status-box info">Nu există înregistrări pentru filtrul selectat.</div>`;
+      return;
+    }
+    container.innerHTML = list.map(h => `
+      <div class="item-card" style="${h.alert ? 'border-color:rgba(220,38,38,0.6);' : ''}">
+        <div class="item-top">
+          <div class="item-title">${h.vehicleName} · ${h.zone === "capota" ? "🟢 Capotă" : "🔴 Rezervor"}</div>
+          <span class="pill ${h.alert ? "red" : "green"}">${h.status}</span>
+        </div>
+        <div class="item-meta">
+          ${h.date} · Punct: <strong>${h.site}</strong> · ${h.manager}<br>
+          Vechi: <span class="mono">${h.oldSeal}</span> → Nou: <span class="mono">${h.newSeal}</span>
+          ${h.liters ? `<br>Alimentare: <strong>${h.liters} L</strong> · Ore: <strong>${h.hoursCurr || "—"} h</strong> · Consum: <strong>${h.lh !== null ? h.lh + " L/h" : "—"}</strong>` : ""}
+          ${h.notes ? `<br>Notă: ${h.notes}` : ""}
+        </div>
+      </div>
+    `).join("");
+  }
+
+  function renderSettings() {
+    const sel = document.getElementById("siteSelect");
+    sel.innerHTML = state.sites.map(s => `<option value="${s.id}">${s.name} (${s.code})</option>`).join("");
+    sel.value = state.settings.activeSiteId;
+    document.getElementById("managerInput").value = state.settings.manager;
+
+    document.getElementById("chkVehicleQr").checked = !!state.settings.vehicleQrEnabled;
+    document.getElementById("chkSoundScan").checked = !!state.settings.soundScan;
+    document.getElementById("chkSoundOk").checked = !!state.settings.soundOk;
+    document.getElementById("chkSoundAlert").checked = !!state.settings.soundAlert;
+    document.getElementById("chkVibration").checked = !!state.settings.vibration;
+    document.getElementById("chkSimMode").checked = !!state.settings.simMode;
+
+    const listEl = document.getElementById("sitesListContainer");
+    listEl.innerHTML = state.sites.map(s => `
+      <div class="item-card" style="padding:10px 12px;">
+        <div class="item-top" style="margin-bottom:8px;">
+          <div class="item-title" style="font-size:14px;">${s.name}</div>
+          <span class="pill ${s.id === state.settings.activeSiteId ? 'green' : ''}">${s.code}</span>
+        </div>
+        <div class="btn-row">
+          <button class="btn sm ${s.id === state.settings.activeSiteId ? 'primary' : ''}" data-site-sel="${s.id}">Selectează</button>
+          <button class="btn sm" data-site-edit="${s.id}">Editează</button>
+          <button class="btn sm ghost-red" data-site-del="${s.id}">Șterge</button>
+        </div>
+      </div>
+    `).join("");
+
+    applyTheme();
+    updateMemoryIndicator();
+  }
+
+  function updateMemoryIndicator() {
+    try {
+      const bytes = new Blob([localStorage.getItem(STORAGE_KEY) || ""]).size;
+      const kb = (bytes / 1024).toFixed(1);
+      const pct = Math.min(100, Math.max(3, (bytes / (5 * 1024 * 1024)) * 100));
+      document.getElementById("memText").textContent = `${kb} KB / 5 MB`;
+      document.getElementById("memFill").style.width = pct + "%";
+    } catch (e) {}
+  }
+
+  function renderAll() {
+    renderTopAndHome();
+    renderScanVehicleDropdown();
+    updateCascadeUI();
+    renderActiveSeals();
+    renderFleet();
+    renderReports();
+    renderSettings();
+  }
+
+  // Export & Print helpers
+  function doExportCsv() {
+    const headers = ["Data","PunctLucru","Gestionar","Utilaj","Zona","SigiliuVechi","SigiliuNou","Status","OreAnterioare","OreCurente","Litri","Consum_Lh","Alerta","Observatii"];
+    const esc = v => `"${String(v == null ? "" : v).replace(/"/g, '""')}"`;
+    const lines = [headers.join(",")];
+    state.history.forEach(h => {
+      lines.push([
+        h.date, h.site, h.manager, h.vehicleName, h.zone,
+        h.oldSeal, h.newSeal, h.status, h.hoursPrev, h.hoursCurr,
+        h.liters, h.lh, h.alert ? "DA" : "NU", h.notes
+      ].map(esc).join(","));
+    });
+    const csv = "\uFEFF" + lines.join("\n");
+    const fname = `TCC-Sigilii-${getActiveSite().code}-${nowStr().slice(0,10)}.csv`;
+    if (isAndroid && window.AndroidBridge.exportFile) {
+      window.AndroidBridge.exportFile(fname, csv, "text/csv");
+    } else {
+      downloadBrowserFile(fname, csv, "text/csv;charset=utf-8;");
+    }
+  }
+
+  function doExportJson() {
+    const json = JSON.stringify(state, null, 2);
+    const fname = `TCC-Sigilii-Backup-${nowStr().slice(0,10)}.json`;
+    if (isAndroid && window.AndroidBridge.exportFile) {
+      window.AndroidBridge.exportFile(fname, json, "application/json");
+    } else {
+      downloadBrowserFile(fname, json, "application/json");
+    }
+  }
+
+  function downloadBrowserFile(name, content, mime) {
+    const blob = new Blob([content], { type: mime });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url; a.download = name; a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+
+  function doPrintA4() {
+    const site = getActiveSite();
+    const rowsHtml = state.history.map(h => `
+      <tr>
+        <td>${h.date}</td><td>${h.vehicleName}</td><td>${h.zone.toUpperCase()}</td>
+        <td>${h.oldSeal}</td><td>${h.newSeal}</td><td>${h.status}</td>
+        <td>${h.hoursCurr || "—"}</td><td>${h.liters || "—"}</td><td>${h.lh !== null ? h.lh : "—"}</td>
+      </tr>
+    `).join("");
+    const html = `<!DOCTYPE html><html><head><meta charset="UTF-8"><style>
+      body{font-family:Arial,sans-serif;font-size:11px;color:#111;padding:16px;}
+      h2{margin:0 0 4px 0;color:#b91c1c;} p{margin:0 0 12px 0;color:#444;}
+      table{width:100%;border-collapse:collapse;} th,td{border:1px solid #cbd5e1;padding:6px;text-align:left;}
+      th{background:#f1f5f9;font-weight:700;}
+    </style></head><body>
+      <h2>TRACON · TCC Gestiune Sigilii (v1.0.0)</h2>
+      <p>Punct de lucru: <strong>${site.name} (${site.code})</strong> · Gestionar: <strong>${state.settings.manager}</strong> · Generat: ${nowStr()}</p>
+      <table><thead><tr><th>Data</th><th>Utilaj</th><th>Zonă</th><th>Sigiliu Vechi</th><th>Sigiliu Nou</th><th>Status</th><th>Ore</th><th>Litri</th><th>L/h</th></tr></thead>
+      <tbody>${rowsHtml}</tbody></table>
+    </body></html>`;
+    if (isAndroid && window.AndroidBridge.printReport) {
+      window.AndroidBridge.printReport(html, `Raport-TCC-Sigilii-${site.code}`);
+    } else {
+      const w = window.open("", "_blank");
+      if (w) { w.document.write(html); w.document.close(); w.print(); }
+    }
+  }
+
+  function showVehicleQrModal(vehId) {
+    const v = state.fleet.find(x => x.id === vehId);
+    if (!v) return;
+    const qrVal = `TCC-VEH-${v.name.toUpperCase()}`;
+    // Deterministic visual matrix for label preview
+    let cells = "";
+    let hash = 0;
+    for (let i = 0; i < qrVal.length; i++) hash = ((hash << 5) - hash) + qrVal.charCodeAt(i);
+    for (let r = 0; r < 11; r++) {
+      for (let c = 0; c < 11; c++) {
+        const corner = (r < 3 && c < 3) || (r < 3 && c > 7) || (r > 7 && c < 3);
+        const bit = corner || (((Math.abs(hash + r * 31 + c * 17)) % 3) === 0);
+        if (bit) cells += `<rect x="${10 + c*12}" y="${10 + r*12}" width="10" height="10" fill="#0f172a"/>`;
+      }
+    }
+    const svg = `<div style="background:#fff;padding:14px;border-radius:12px;text-align:center;color:#0f172a;">
+      <svg width="152" height="152" viewBox="0 0 152 152">${cells}</svg>
+      <div style="font-weight:900;font-size:16px;margin-top:6px;">${v.name}</div>
+      <div style="font-family:monospace;font-size:12px;color:#475569;">${qrVal}</div>
+    </div>`;
+    openModal(`Etichetă QR · ${v.name}`, svg, [
+      { label: "Închide", cls: "primary" }
+    ]);
+  }
+
+  function confirmDeleteSite(siteId) {
+    if (state.sites.length <= 1) {
+      showToast("Trebuie să rămână cel puțin un punct de lucru!");
+      return;
+    }
+    const s = state.sites.find(x => x.id === siteId);
+    if (!s) return;
+    openModal("Ștergere punct de lucru", `Sigur ștergi <b>${s.name} (${s.code})</b>?`, [
+      {
+        label: "Șterge", cls: "red", onClick: () => {
+          state.sites = state.sites.filter(x => x.id !== siteId);
+          if (state.settings.activeSiteId === siteId) {
+            state.settings.activeSiteId = state.sites[0].id;
+          }
+          saveState();
+          renderAll();
+          showToast("Punct de lucru șters.");
+        }
+      },
+      { label: "Anulează" }
+    ]);
+  }
+
+  // Event Binding
+  document.addEventListener("DOMContentLoaded", () => {
+    // Top left button
+    document.getElementById("btnTopLeft").addEventListener("click", () => {
+      if (currentScreen === "home") openDrawer();
+      else navigate("home");
+    });
+    document.getElementById("drawerBackdrop").addEventListener("click", closeDrawer);
+
+    // Delegated clicks
+    document.addEventListener("click", (e) => {
+      const navBtn = e.target.closest("[data-nav]");
+      if (navBtn) { navigate(navBtn.getAttribute("data-nav")); return; }
+
+      const af = e.target.closest("[data-afilter]");
+      if (af) {
+        activeFilter = af.getAttribute("data-afilter");
+        document.querySelectorAll("#activeFilterChips .chip").forEach(c => c.classList.toggle("active", c === af));
+        renderActiveSeals(); return;
+      }
+
+      const rf = e.target.closest("[data-rfilter]");
+      if (rf) {
+        reportFilter = rf.getAttribute("data-rfilter");
+        document.querySelectorAll("#reportFilterChips .chip").forEach(c => c.classList.toggle("active", c === rf));
+        renderReports(); return;
+      }
+
+      const qs = e.target.closest("[data-quick-scan]");
+      if (qs) {
+        const [vid, zn] = qs.getAttribute("data-quick-scan").split("|");
+        startFlowForVehicle(vid, zn); return;
+      }
+
+      const vqr = e.target.closest("[data-veh-qr]");
+      if (vqr) { showVehicleQrModal(vqr.getAttribute("data-veh-qr")); return; }
+
+      const vdel = e.target.closest("[data-veh-del]");
+      if (vdel) {
+        const id = vdel.getAttribute("data-veh-del");
+        const v = state.fleet.find(x => x.id === id);
+        if (v) {
+          openModal("Ștergere vehicul", `Sigur elimini <b>${v.name}</b> din Flotă?`, [
+            { label: "Șterge", cls: "red", onClick: () => { state.fleet = state.fleet.filter(x => x.id !== id); saveState(); renderAll(); showToast("Vehicul șters."); } },
+            { label: "Anulează" }
+          ]);
+        }
+        return;
+      }
+
+      const ssel = e.target.closest("[data-site-sel]");
+      if (ssel) {
+        state.settings.activeSiteId = ssel.getAttribute("data-site-sel");
+        saveState(); renderAll(); showToast("Punct de lucru activat."); return;
+      }
+
+      const sedit = e.target.closest("[data-site-edit]");
+      if (sedit) {
+        const s = state.sites.find(x => x.id === sedit.getAttribute("data-site-edit"));
+        if (s) {
+          editingSiteId = s.id;
+          document.getElementById("siteNameInput").value = s.name;
+          document.getElementById("siteCodeInput").value = s.code;
+          document.getElementById("siteEditorBox").style.display = "block";
+        }
+        return;
+      }
+
+      const sdel = e.target.closest("[data-site-del]");
+      if (sdel) { confirmDeleteSite(sdel.getAttribute("data-site-del")); return; }
+
+      const tst = e.target.closest("[data-test-sound]");
+      if (tst) {
+        const t = tst.getAttribute("data-test-sound");
+        playTone(t); vibrate(t); return;
+      }
+    });
+
+    // Scan screen events
+    document.getElementById("scanVehicleSelect").addEventListener("change", (e) => {
+      flow.vehicleId = e.target.value;
+      flow.oldVerified = false; flow.oldStatus = ""; flow.oldCode = "";
+      document.getElementById("oldSealFeedback").style.display = "none";
+      updateCascadeUI();
+    });
+
+    document.getElementById("btnZoneCapota").addEventListener("click", () => {
+      flow.zone = "capota";
+      flow.oldVerified = false; flow.oldStatus = ""; flow.oldCode = "";
+      document.getElementById("oldSealFeedback").style.display = "none";
+      updateCascadeUI();
+    });
+
+    document.getElementById("btnZoneRezervor").addEventListener("click", () => {
+      flow.zone = "rezervor";
+      flow.oldVerified = false; flow.oldStatus = ""; flow.oldCode = "";
+      document.getElementById("oldSealFeedback").style.display = "none";
+      updateCascadeUI();
+    });
+
+    document.getElementById("btnScanVehicleQr").addEventListener("click", () => triggerScan("vehicle_qr", "Scanează codul QR lipit pe utilaj / auto"));
+    document.getElementById("btnActiveQrQuick").addEventListener("click", () => triggerScan("active_vehicle_qr", "Scanează QR utilaj pentru căutare rapidă"));
+    document.getElementById("btnScanOld").addEventListener("click", () => triggerScan("old_seal", `Scanare 1: Sigiliul VECHI (${flow.zone === "capota" ? "Capotă" : "Rezervor"})`));
+    document.getElementById("btnVerifyOldManual").addEventListener("click", () => verifyOldSeal(document.getElementById("inputOldSeal").value));
+
+    document.getElementById("btnMarkBroken").addEventListener("click", () => {
+      const key = `${flow.vehicleId}_${flow.zone}`;
+      const exp = state.activeSeals[key];
+      flow.oldVerified = true;
+      flow.oldStatus = "RUPT";
+      flow.oldCode = exp ? `${exp.code} (RUPT)` : "LIPSĂ";
+      const fb = document.getElementById("oldSealFeedback");
+      fb.style.display = "block";
+      fb.className = "status-box alert";
+      fb.innerHTML = `⚠️ Marcat <strong>RUPT / LIPSĂ</strong>. Continuă la Pasul 3 pentru sigiliul nou.`;
+      playTone("alert"); vibrate("alert");
+      updateCascadeUI();
+    });
+
+    document.getElementById("btnFirstSeal").addEventListener("click", () => {
+      flow.oldVerified = true;
+      flow.oldStatus = "PRIMA";
+      flow.oldCode = "PRIMA_SIGILARE";
+      const fb = document.getElementById("oldSealFeedback");
+      fb.style.display = "block";
+      fb.className = "status-box info";
+      fb.innerHTML = `➕ Mod <strong>Prima sigilare</strong>. Continuă la Pasul 3 pentru sigiliul nou.`;
+      playTone("ok"); vibrate("ok");
+      updateCascadeUI();
+    });
+
+    document.getElementById("btnScanNew").addEventListener("click", () => triggerScan("new_seal", `Scanare 2: Sigiliul NOU (${flow.zone === "capota" ? "Capotă" : "Rezervor"})`));
+    document.getElementById("inputHours").addEventListener("input", updateConsumptionPreview);
+    document.getElementById("inputLiters").addEventListener("input", updateConsumptionPreview);
+    document.getElementById("btnSaveSealFlow").addEventListener("click", () => saveSealOperation(false));
+    document.getElementById("btnVerifyOnlySave").addEventListener("click", () => saveSealOperation(true));
+    document.getElementById("btnResetCascade").addEventListener("click", resetCascade);
+
+    // Fleet add
+    document.getElementById("btnAddVehicle").addEventListener("click", () => {
+      const name = document.getElementById("fleetName").value.trim();
+      const type = document.getElementById("fleetType").value;
+      const maxLh = parseFloat(document.getElementById("fleetMaxLh").value) || 25;
+      const initH = parseFloat(document.getElementById("fleetInitHours").value) || 0;
+      if (!name) { showToast("Introdu codul sau denumirea utilajului!"); return; }
+      state.fleet.push({ id: "v_" + Date.now(), name, type, maxLh, lastHours: initH });
+      document.getElementById("fleetName").value = "";
+      document.getElementById("fleetInitHours").value = "";
+      saveState(); renderAll(); showToast(`Adăugat: ${name}`);
+    });
+
+    // Reports export/import
+    document.getElementById("btnExportCsv").addEventListener("click", doExportCsv);
+    document.getElementById("btnPrintA4").addEventListener("click", doPrintA4);
+    document.getElementById("btnExportJson").addEventListener("click", doExportJson);
+    document.getElementById("btnImportJsonTrigger").addEventListener("click", () => document.getElementById("importJsonInput").click());
+    document.getElementById("importJsonInput").addEventListener("change", (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(reader.result);
+          if (parsed && parsed.settings && Array.isArray(parsed.fleet)) {
+            state = parsed;
+            saveState(); renderAll(); showToast("Backup restaurat cu succes!");
+          } else { showToast("Fișier JSON invalid!"); }
+        } catch (err) { showToast("Eroare citire JSON!"); }
+      };
+      reader.readAsText(file);
+      e.target.value = "";
+    });
+
+    // Settings: sites
+    document.getElementById("siteSelect").addEventListener("change", (e) => {
+      state.settings.activeSiteId = e.target.value;
+      saveState(); renderAll(); showToast("Punct de lucru schimbat.");
+    });
+    document.getElementById("btnSiteNew").addEventListener("click", () => {
+      editingSiteId = null;
+      document.getElementById("siteNameInput").value = "";
+      document.getElementById("siteCodeInput").value = "";
+      document.getElementById("siteEditorBox").style.display = "block";
+    });
+    document.getElementById("btnSiteEdit").addEventListener("click", () => {
+      const s = getActiveSite();
+      editingSiteId = s.id;
+      document.getElementById("siteNameInput").value = s.name;
+      document.getElementById("siteCodeInput").value = s.code;
+      document.getElementById("siteEditorBox").style.display = "block";
+    });
+    document.getElementById("btnSiteDelete").addEventListener("click", () => confirmDeleteSite(state.settings.activeSiteId));
+    document.getElementById("btnCancelSite").addEventListener("click", () => {
+      document.getElementById("siteEditorBox").style.display = "none";
+    });
+    document.getElementById("btnSaveSite").addEventListener("click", () => {
+      const name = document.getElementById("siteNameInput").value.trim();
+      const code = document.getElementById("siteCodeInput").value.trim().toUpperCase().replace(/[^A-Z0-9]/g, "");
+      if (!name || !code) { showToast("Completează denumirea și codul prefix!"); return; }
+      if (editingSiteId) {
+        const s = state.sites.find(x => x.id === editingSiteId);
+        if (s) { s.name = name; s.code = code; }
+      } else {
+        const nid = "site_" + Date.now();
+        state.sites.push({ id: nid, name, code });
+        state.settings.activeSiteId = nid;
+      }
+      document.getElementById("siteEditorBox").style.display = "none";
+      saveState(); renderAll(); showToast("Punct de lucru salvat!");
+    });
+
+    document.getElementById("btnSaveManager").addEventListener("click", () => {
+      const m = document.getElementById("managerInput").value.trim();
+      if (!m) { showToast("Introdu numele gestionarului!"); return; }
+      state.settings.manager = m;
+      saveState(); renderAll(); showToast("Gestionar salvat!");
+    });
+
+    // Settings: theme & toggles
+    document.getElementById("btnThemeBlack").addEventListener("click", () => { state.settings.theme = "black"; saveState(); applyTheme(); });
+    document.getElementById("btnThemeLight").addEventListener("click", () => { state.settings.theme = "light"; saveState(); applyTheme(); });
+
+    const bindToggle = (id, key) => {
+      document.getElementById(id).addEventListener("change", (e) => {
+        state.settings[key] = e.target.checked;
+        saveState(); renderAll();
+      });
+    };
+    bindToggle("chkVehicleQr", "vehicleQrEnabled");
+    bindToggle("chkSoundScan", "soundScan");
+    bindToggle("chkSoundOk", "soundOk");
+    bindToggle("chkSoundAlert", "soundAlert");
+    bindToggle("chkVibration", "vibration");
+    bindToggle("chkSimMode", "simMode");
+
+    document.getElementById("btnResetDemo").addEventListener("click", () => {
+      openModal("Resetare date", "Sigur resetezi toate sigiliile și setările la valorile inițiale?", [
+        { label: "Resetează", cls: "red", onClick: () => { state = defaultState(); saveState(); renderAll(); showToast("Date resetate."); } },
+        { label: "Anulează" }
+      ]);
+    });
+
+    renderAll();
+  });
+})();
+</script>
+</body>
+</html>

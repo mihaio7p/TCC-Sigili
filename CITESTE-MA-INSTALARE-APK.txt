@@ -1,0 +1,19 @@
+TCC GESTIUNE SIGILII v1.0.0 — GHID RAPID COMPILARE APK (ANDROID 10+)
+Dezvoltator: Mihai Paduret · Tracon
+
+1. Creeaza un repository nou pe GitHub (ex: tcc-gestiune-sigilii-android-1.0).
+2. Dezarhiveaza fisierul TCC-Gestiune-Sigilii-Android-v1.0.0.zip.
+3. Incarca in repository folderele si fisierele:
+   - app/
+   - build.gradle
+   - settings.gradle
+   - gradle.properties
+   - CITESTE-MA-INSTALARE-APK.txt
+4. IMPORTANT (exact ca la TCC Atelier v3.0.0):
+   GitHub web nu incarca automat folderul ascuns .github/workflows prin Upload files.
+   Apasa Add file -> Create new file, scrie exact:
+      .github/workflows/main.yml
+   si lipeste continutul fisierului .github/workflows/main.yml din aceasta arhiva, apoi Commit changes.
+5. Intra in fila Actions, asteapta bifa verde (~2 minute) si descarca din Artifacts:
+   TCC-Gestiune-Sigilii-Android-v1.0.0-APK -> TCC-Gestiune-Sigilii-v1.0.0.apk
+6. Copiaza APK-ul pe telefon (Android 10+) si instaleaza-l.
